@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 - 2026-12-15
 
 - Cucumber adapter: `require "skipper/cucumber"`.
 - A missing sheet tab now raises a clear error listing the available tabs, instead of Google's bare 400.
