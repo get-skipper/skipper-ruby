@@ -24,4 +24,11 @@ RSpec.describe "adapters" do
                          "bundle", "exec", "ruby", "-Ilib", "test/fixtures/gated_fixture.rb")
     expect(out).to match(/2 runs, 1 assertions, 0 failures, 0 errors, 1 skips/)
   end
+
+  it "Cucumber skips a disabled scenario and runs the rest" do
+    out = run_with_cache(["spec/fixtures/cucumber/gated.feature > login > is quarantined"],
+                         "bundle", "exec", "ruby", "-Ilib", "-S", "cucumber", "--no-color",
+                         "--require", "spec/fixtures/cucumber", "spec/fixtures/cucumber/gated.feature")
+    expect(out).to match(/2 scenarios \(1 skipped, 1 passed\)/)
+  end
 end

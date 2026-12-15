@@ -85,7 +85,12 @@ module Skipper
     end
 
     def fetch_sheet(svc, sheet_name, spreadsheet)
-      sheet_id = spreadsheet.sheets.to_a.find { |s| s.properties.title == sheet_name }&.properties&.sheet_id.to_i
+      tab = spreadsheet.sheets.to_a.find { |s| s.properties.title == sheet_name }
+      unless tab
+        names = spreadsheet.sheets.to_a.map { |s| s.properties.title.inspect }.join(", ")
+        raise ArgumentError, "[skipper] sheet #{sheet_name.inspect} not found in the spreadsheet. Available sheets: #{names}."
+      end
+      sheet_id = tab.properties.sheet_id.to_i
       values = svc.get_spreadsheet_values(@config.spreadsheet_id, sheet_name).values || []
       return SheetFetchResult.new(sheet_name: sheet_name, sheet_id: sheet_id, header: [], entries: []) if values.empty?
 

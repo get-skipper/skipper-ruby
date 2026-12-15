@@ -1,6 +1,6 @@
 # skipper-ruby
 
-Test-gating for Ruby via Google Spreadsheet: enable or disable tests without changing code, by updating a date in a Google Sheet. Works with **RSpec** and **Minitest**. Same behavior as the other [Skipper](https://github.com/get-skipper/skipper) ports.
+Test-gating for Ruby via Google Spreadsheet: enable or disable tests without changing code, by updating a date in a Google Sheet. Works with **RSpec**, **Minitest** and **Cucumber**. Same behavior as the other [Skipper](https://github.com/get-skipper/skipper) ports.
 
 ## Install
 
@@ -31,6 +31,16 @@ end
 require "skipper/minitest"
 # same Skipper.configure block as above
 ```
+
+### Cucumber
+
+```ruby
+# features/support/env.rb
+require "skipper/cucumber"
+# same Skipper.configure block as above
+```
+
+Scenario IDs look like `features/login.feature > Login > works` (with the `Rule` name before the scenario when there is one). Add `cucumber` to your own Gemfile: it is not a dependency of this gem.
 
 Or skip `Skipper.configure` and set env vars: `SKIPPER_SPREADSHEET_ID`, `SKIPPER_SHEET_NAME`, and one of `SKIPPER_CREDENTIALS_FILE`, `GOOGLE_CREDS_B64` or `SKIPPER_ACCESS_TOKEN`.
 
