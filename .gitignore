@@ -1,0 +1,7 @@
+/.bundle/
+/vendor/
+Gemfile.lock
+*.gem
+.skipper-cache.json
+skipper-report.json
+service-account-*.json

@@ -1,0 +1,67 @@
+# skipper-ruby
+
+Test-gating for Ruby via Google Spreadsheet: enable or disable tests without changing code, by updating a date in a Google Sheet. Works with **RSpec** and **Minitest**. Same behavior as the other [Skipper](https://github.com/get-skipper/skipper) ports.
+
+## Install
+
+```ruby
+# Gemfile
+gem "get-skipper", group: :test
+```
+
+## Usage
+
+### RSpec
+
+```ruby
+# spec/spec_helper.rb
+require "skipper/rspec"
+
+Skipper.configure do |c|
+  c.spreadsheet_id = "YOUR_SPREADSHEET_ID"
+  c.credentials    = Skipper::FileCredentials.new("./service-account.json")
+  c.sheet_name     = "skipper-ruby" # optional: defaults to the first sheet
+end
+```
+
+### Minitest
+
+```ruby
+# test/test_helper.rb
+require "skipper/minitest"
+# same Skipper.configure block as above
+```
+
+Or skip `Skipper.configure` and set env vars: `SKIPPER_SPREADSHEET_ID`, `SKIPPER_SHEET_NAME`, and one of `SKIPPER_CREDENTIALS_FILE`, `GOOGLE_CREDS_B64` or `SKIPPER_ACCESS_TOKEN`.
+
+## How it works
+
+The sheet has a `testId` column and a `disabledUntil` column (`YYYY-MM-DD`). A test whose date is today or in the future (UTC) is skipped; tests not in the sheet, or with a past date, run. Test IDs look like `spec/auth_spec.rb > Login > works` (RSpec: file, then group descriptions, then example description) and `test/auth_test.rb > LoginTest > test_works` (Minitest). Matching is case- and whitespace-insensitive.
+
+At the end of the run a quarantine report goes to `GITHUB_STEP_SUMMARY` (or stdout) and `skipper-report.json`.
+
+### Sync mode
+
+`SKIPPER_MODE=sync` adds newly discovered tests to the sheet. Rows for tests that no longer exist in the files you ran are only deleted when `SKIPPER_SYNC_ALLOW_DELETE=true`. Run sync from a single CI job.
+
+## Environment variables
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `SKIPPER_MODE` | `read-only` | `sync` to write to the sheet |
+| `SKIPPER_DEBUG` | off | Verbose logging |
+| `SKIPPER_FAIL_OPEN` | `true` | Run all tests if the sheet is unreachable and no fresh cache exists |
+| `SKIPPER_CACHE_FILE` / `SKIPPER_CACHE_TTL` | `.skipper-cache.json` / `300` | API-failure fallback cache |
+| `SKIPPER_ACCESS_TOKEN` | – | Pre-issued token (e.g. Workload Identity Federation) instead of a key |
+
+## Limitations
+
+- Parallel runners: the process that fetches the sheet exports `SKIPPER_WORKER_CACHE_FILE` / `SKIPPER_DISCOVERED_DIR`, so child processes it spawns reuse them. Runners that start workers *before* any test process (e.g. `parallel_tests`) make each worker fetch on its own, and sync from workers is not coordinated: run sync serially.
+- Parameterized/dynamically generated examples that share a description map to the same row.
+
+## Development
+
+```sh
+bundle install
+bundle exec rspec
+```
