@@ -19,6 +19,14 @@ RSpec.describe "Skipper core" do
     end
   end
 
+  it "raises a clear error when the sheet tab does not exist" do
+    sheet = ->(title) { Struct.new(:properties).new(Struct.new(:title, :sheet_id).new(title, 1)) }
+    spreadsheet = Struct.new(:sheets).new([sheet.("a"), sheet.("b")])
+    client = Skipper::SheetsClient.new(Skipper::Config.new(spreadsheet_id: "x", credentials: nil), writable: false)
+    expect { client.send(:fetch_sheet, nil, "nope", spreadsheet) }
+      .to raise_error(ArgumentError, /"nope" not found.*"a", "b"/)
+  end
+
   it "merges keeping the latest date" do
     e = ->(id, d) { Skipper::TestEntry.new(test_id: id, disabled_until: d, notes: "", row: 1) }
     merged = Skipper::SheetsClient.merge_entries([e.("A", Time.utc(2030, 1, 1)), e.("b", nil)],

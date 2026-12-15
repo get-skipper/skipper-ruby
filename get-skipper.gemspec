@@ -3,7 +3,7 @@ require_relative "lib/skipper/version"
 Gem::Specification.new do |s|
   s.name = "get-skipper"
   s.version = Skipper::VERSION
-  s.summary = "Test-gating for Ruby via Google Spreadsheet (RSpec and Minitest)"
+  s.summary = "Test-gating for Ruby via Google Spreadsheet (RSpec, Minitest and Cucumber)"
   s.description = "Enable or disable tests without changing code: update a date in a Google Sheet."
   s.authors = ["Skipper"]
   s.license = "MIT"
