@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 - 2026-12-23
+
+- CI only: updated GitHub Actions. No library changes.
+
 ## 0.2.0 - 2026-12-15
 
 - Cucumber adapter: `require "skipper/cucumber"`.
