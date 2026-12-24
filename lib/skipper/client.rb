@@ -6,7 +6,7 @@ require "google/apis/sheets_v4"
 require "googleauth"
 
 module Skipper
-  TestEntry = Struct.new(:test_id, :disabled_until, :notes, :row, keyword_init: true)
+  TestEntry = Struct.new(:test_id, :disabled_until, :notes, :row, :details, keyword_init: true)
   SheetFetchResult = Struct.new(:sheet_name, :sheet_id, :header, :entries, keyword_init: true)
   FetchAllResult = Struct.new(:primary, :entries, :service, keyword_init: true)
 
@@ -49,7 +49,10 @@ module Skipper
         if idx.key?(nid)
           cur = result[idx[nid]]
           if e.disabled_until && (cur.disabled_until.nil? || e.disabled_until > cur.disabled_until)
-            result[idx[nid]] = cur.dup.tap { |c| c.disabled_until = e.disabled_until }
+            result[idx[nid]] = cur.dup.tap do |c|
+              c.disabled_until = e.disabled_until
+              c.details = e.details
+            end
           end
         else
           idx[nid] = result.size
@@ -100,6 +103,10 @@ module Skipper
       notes_idx = header.index("notes")
       raise ArgumentError, "column #{@config.test_id_column.inspect} not found in sheet #{sheet_name.inspect}" unless id_idx
 
+      # Optional columns that describe a quarantine, shown in the report.
+      detail_idx = { "owner" => @config.owner_column, "issue" => @config.issue_column, "reason" => @config.reason_column }
+                   .transform_values { |name| header.index(name) }.compact
+
       entries = []
       values.drop(1).each_with_index do |row, i|
         test_id = row[id_idx].to_s.strip
@@ -116,7 +123,8 @@ module Skipper
           end
         end
         notes = notes_idx ? row[notes_idx].to_s : ""
-        entries << TestEntry.new(test_id: test_id, disabled_until: until_at, notes: notes, row: i + 1)
+        details = detail_idx.transform_values { |j| row[j].to_s.strip }.reject { |_, v| v.empty? }
+        entries << TestEntry.new(test_id: test_id, disabled_until: until_at, notes: notes, row: i + 1, details: details)
       end
       Log.log("fetched #{entries.size} entries from sheet #{sheet_name.inspect}")
       SheetFetchResult.new(sheet_name: sheet_name, sheet_id: sheet_id, header: header, entries: entries)

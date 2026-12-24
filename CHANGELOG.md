@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The report shows where the skip list came from (`source`), lists suppressed tests with the optional `owner`, `issue` and `reason` columns, and adds `expired_today` and `stale` (`SKIPPER_STALE_DAYS`).
+- `SKIPPER_MAX_QUARANTINE_DAYS` / `SKIPPER_MAX_QUARANTINE_FAIL` limit how long a test can be quarantined.
+- When loading the sheet fails, every test now fails, not only the first one (Minitest and Cucumber used to run the rest ungated).
+
 ## 0.2.1 - 2026-12-23
 
 - CI only: updated GitHub Actions. No library changes.

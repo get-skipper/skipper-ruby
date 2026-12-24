@@ -1,7 +1,8 @@
 module Skipper
   Config = Struct.new(
     :spreadsheet_id, :credentials, :sheet_name, :reference_sheets,
-    :test_id_column, :disabled_until_column, keyword_init: true
+    :test_id_column, :disabled_until_column, :owner_column, :issue_column, :reason_column,
+    keyword_init: true
   ) do
     def initialize(**kw)
       super
@@ -9,6 +10,9 @@ module Skipper
       # camelCase column names match all other ports.
       self.test_id_column ||= "testId"
       self.disabled_until_column ||= "disabledUntil"
+      self.owner_column ||= "owner"
+      self.issue_column ||= "issue"
+      self.reason_column ||= "reason"
     end
   end
 
