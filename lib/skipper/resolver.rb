@@ -7,9 +7,15 @@ module Skipper
     DEFAULT_API_CACHE_FILE = ".skipper-cache.json".freeze
     DEFAULT_CACHE_TTL = 300
 
+    # "api", "cache" or "fail-open"; nil in a rehydrated resolver.
+    attr_reader :source
+    # normalized id => the entry's optional columns
+    attr_reader :details
+
     def initialize(config = nil, entries: {})
       @config = config
       @cache = entries # normalized id => Time or nil
+      @details = {}
     end
 
     # Fetches the sheet. On API failure falls back to SKIPPER_CACHE_FILE if fresher than
@@ -20,7 +26,12 @@ module Skipper
       fail_open = ENV.fetch("SKIPPER_FAIL_OPEN", "true").downcase != "false"
       begin
         result = SheetsClient.new(@config).fetch_all
-        result.entries.each { |e| @cache[TestId.normalize(e.test_id)] = e.disabled_until }
+        result.entries.each do |e|
+          id = TestId.normalize(e.test_id)
+          @cache[id] = e.disabled_until
+          @details[id] = e.details if e.details && !e.details.empty?
+        end
+        @source = "api"
         Log.log("loaded #{@cache.size} test entries from spreadsheet")
         write_api_cache(path)
       rescue StandardError => e
@@ -28,12 +39,17 @@ module Skipper
         if cached
           Log.warn_("API failed (#{e.message}), using cache (#{(Time.now.to_f - cached[:ts]).round}s old)")
           @cache = cached[:entries]
+          @details = cached[:details]
+          @source = "cache"
         elsif fail_open
+          @source = "fail-open"
           Log.warn_("API failed (#{e.message}), no valid cache — running all tests (fail-open)")
         else
           raise
         end
       end
+      # After the fallbacks: a policy failure must not turn into one of them.
+      Policy.check_max_quarantine(@cache)
       self
     end
 
@@ -56,7 +72,8 @@ module Skipper
     private
 
     def write_api_cache(path)
-      payload = { key: cache_key, ts: Time.now.to_f, entries: @cache.transform_values { |v| v&.iso8601 } }
+      payload = { key: cache_key, ts: Time.now.to_f, entries: @cache.transform_values { |v| v&.iso8601 },
+                  details: @details }
       File.write(path, JSON.generate(payload))
     rescue StandardError => e
       Log.warn_("could not write API cache to #{path.inspect}: #{e.message}")
@@ -66,7 +83,8 @@ module Skipper
       raw = JSON.parse(File.read(path))
       return nil if raw["key"] != cache_key || Time.now.to_f - raw["ts"].to_f > ttl
 
-      { ts: raw["ts"].to_f, entries: raw["entries"].transform_values { |v| v && Time.parse(v).utc } }
+      { ts: raw["ts"].to_f, entries: raw["entries"].transform_values { |v| v && Time.parse(v).utc },
+        details: raw["details"] || {} }
     rescue StandardError
       nil
     end

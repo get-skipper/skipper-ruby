@@ -54,6 +54,18 @@ At the end of the run a quarantine report goes to `GITHUB_STEP_SUMMARY` (or stdo
 
 `SKIPPER_MODE=sync` adds newly discovered tests to the sheet. Rows for tests that no longer exist in the files you ran are only deleted when `SKIPPER_SYNC_ALLOW_DELETE=true`. Run sync from a single CI job.
 
+## Quarantine report
+
+`skipper-report.json` includes where the skip list came from (`source`: `api`, `cache` or
+`fail-open`), the suppressed tests (`tests`), those that run again from today (`expired_today`) and,
+when `SKIPPER_STALE_DAYS` is set, those expired longer than that (`stale`).
+
+Optional spreadsheet columns `owner`, `issue` and `reason` are listed per test; rename them with
+`owner_column`, `issue_column` and `reason_column` in `Skipper.configure`.
+
+`SKIPPER_MAX_QUARANTINE_DAYS` warns when a date is further away than that many days; with
+`SKIPPER_MAX_QUARANTINE_FAIL=true` loading the sheet fails instead. Both are off by default.
+
 ## Credential variables
 
 Every Skipper port and [`doctor`](https://github.com/get-skipper/doctor) use the same names. Some integrations read them on their own; where configuration is written in code, pass these variables to it.

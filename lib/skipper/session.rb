@@ -18,6 +18,8 @@ module Skipper
       # Idempotent; call before the first test. No config => Skipper is off and all tests run.
       def start
         @mutex.synchronize do
+          # A failed load fails every test that asks, not only the first one.
+          raise @failure if @failure
           next if @started
 
           @started = true
@@ -30,6 +32,9 @@ module Skipper
             ENV["SKIPPER_DISCOVERED_DIR"] = @dir
             @owner = true
           end
+        rescue StandardError => e
+          @failure = e
+          raise
         end
       end
 
@@ -57,7 +62,8 @@ module Skipper
         normalized = ->(id) { TestId.normalize(id) }
         re_enabled = @discovered.reject { |id| @suppressed.include?(id) }
                                 .select { |id| (u = entries[normalized.(id)]) && u <= now }
-        Report.emit(Report.build(entries, @suppressed, re_enabled))
+        Report.emit(Report.build(entries, @suppressed, re_enabled,
+                                 source: @resolver.source, details: @resolver.details))
 
         if Skipper.sync?
           @cache.write_discovered_ids(@dir, @discovered) unless @discovered.empty?
@@ -71,7 +77,7 @@ module Skipper
       def reset
         @discovered = []
         @suppressed = []
-        @resolver = @dir = nil
+        @resolver = @dir = @failure = nil
         @owner = @started = false
         ENV.delete("SKIPPER_WORKER_CACHE_FILE")
         ENV.delete("SKIPPER_DISCOVERED_DIR")
