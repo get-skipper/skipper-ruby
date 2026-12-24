@@ -51,7 +51,8 @@ module Skipper
         owned_bases << File.basename(nid[0, sep])
       end
 
-      existing = primary.entries.to_set { |e| TestId.normalize(e.test_id) }
+      # result.entries includes the reference sheets: an id listed there is not appended.
+      existing = (primary.entries + result.entries).to_set { |e| TestId.normalize(e.test_id) }
       rows = Writer.stale_rows(primary.entries, owned_files, owned_bases, discovered)
       if !rows.empty? && ENV.fetch("SKIPPER_SYNC_ALLOW_DELETE", "false").downcase != "true"
         if announce

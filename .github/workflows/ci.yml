@@ -42,3 +42,10 @@ jobs:
           SKIPPER_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
           SKIPPER_SPREADSHEET_ID: ${{ secrets.SKIPPER_SPREADSHEET_ID }}
           SKIPPER_SHEET_NAME: skipper-ruby
+
+  conformance:
+    name: Conformance fixtures match the hub
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: curl -fsSL https://raw.githubusercontent.com/get-skipper/skipper/main/conformance/cases.json | diff - conformance/cases.json
