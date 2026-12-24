@@ -54,6 +54,18 @@ At the end of the run a quarantine report goes to `GITHUB_STEP_SUMMARY` (or stdo
 
 `SKIPPER_MODE=sync` adds newly discovered tests to the sheet. Rows for tests that no longer exist in the files you ran are only deleted when `SKIPPER_SYNC_ALLOW_DELETE=true`. Run sync from a single CI job.
 
+## Credential variables
+
+Every Skipper port and [`doctor`](https://github.com/get-skipper/doctor) use the same names. Some integrations read them on their own; where configuration is written in code, pass these variables to it.
+
+| Variable | Value |
+|---|---|
+| `SKIPPER_SPREADSHEET_ID` | Spreadsheet ID |
+| `SKIPPER_CREDENTIALS_FILE` | Path to the service-account JSON file (local development) |
+| `GOOGLE_CREDS_B64` | Base64-encoded service-account JSON (CI secrets) |
+| `SKIPPER_ACCESS_TOKEN` | Pre-issued OAuth access token; replaces the service-account key |
+| `SKIPPER_SHEET_NAME` | Sheet tab name |
+
 ## Environment variables
 
 | Variable | Default | Purpose |
