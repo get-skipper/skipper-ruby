@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Sync no longer appends to the primary sheet a test ID that is already listed in a reference sheet.
 - The report shows where the skip list came from (`source`), lists suppressed tests with the optional `owner`, `issue` and `reason` columns, and adds `expired_today` and `stale` (`SKIPPER_STALE_DAYS`).
 - `SKIPPER_MAX_QUARANTINE_DAYS` / `SKIPPER_MAX_QUARANTINE_FAIL` limit how long a test can be quarantined.
 - When loading the sheet fails, every test now fails, not only the first one (Minitest and Cucumber used to run the rest ungated).
